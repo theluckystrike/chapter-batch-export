@@ -1,5 +1,5 @@
-import { PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItems } from './license/github-obsidian';
+import { PluginSettingTab, type SettingDefinitionItem, type Setting } from 'obsidian';
+import { sponsorsSettingItems, proNoticeKind, renderProValueCard } from './license/github-obsidian';
 import { DEFAULT_OPTIONS, type ExportOptions } from './core';
 import { PRO_UI } from './pro';
 import type ChapterBatchExportPlugin from './main';
@@ -20,6 +20,6 @@ export class ChapterBatchExportSettingTab extends PluginSettingTab {
 	}
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
-		return [{ name: 'Output folder', desc: 'Default name for a new folder in the vault. Its parent folder must exist.', control: { type: 'text', key: 'outputFolder', defaultValue: DEFAULT_OPTIONS.folder } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : [])];
+		return [{ name: 'Output folder', desc: 'Default name for a new folder in the vault. Its parent folder must exist.', control: { type: 'text', key: 'outputFolder', defaultValue: DEFAULT_OPTIONS.folder } }, { name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'chapter-batch-export', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : [])];
 	}
 }
