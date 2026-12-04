@@ -8,8 +8,9 @@ export interface Preset extends ExportOptions { name: string }
 export interface ChapterBatchExportSettings { outputFolder: string; presets: Preset[] }
 export const DEFAULT_SETTINGS: ChapterBatchExportSettings = { outputFolder: DEFAULT_OPTIONS.folder, presets: [] };
 export function normalizeSettings(saved: Partial<ChapterBatchExportSettings> | null | undefined): ChapterBatchExportSettings {
-	return { outputFolder: typeof saved?.outputFolder === 'string' ? saved.outputFolder : DEFAULT_OPTIONS.folder,
-		presets: Array.isArray(saved?.presets) ? saved.presets.filter((p) => p && ['name', 'folder', 'range', 'heading', 'filename'].every((key) => typeof p[key as keyof Preset] === 'string')).slice(0, 50).map((p) => ({ name: p.name, folder: p.folder, range: p.range, heading: p.heading, filename: p.filename })) : [] };
+	const data = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+	return { outputFolder: typeof data.outputFolder === 'string' ? data.outputFolder.replace(/^\uFEFF/, '') : DEFAULT_OPTIONS.folder,
+		presets: Array.isArray(data.presets) ? data.presets.filter((p) => p && typeof p === 'object' && ['name', 'folder', 'range', 'heading', 'filename'].every((key) => typeof p[key as keyof Preset] === 'string') && p.name.trim().length > 0).slice(0, 50).map((p) => ({ name: p.name.trim(), folder: p.folder, range: p.range, heading: p.heading, filename: p.filename })) : [] };
 }
 export class ChapterBatchExportSettingTab extends PluginSettingTab {
 	plugin: ChapterBatchExportPlugin;

@@ -26,7 +26,7 @@ export class ExportModal extends Modal {
 		this.stop = onProChange(() => { if (!this.closed) { this.preview = null; this.draw(); void this.refresh(); } });
 		void this.refresh();
 	}
-	onClose(): void { this.plugin.modals.delete(this); this.closed = true; this.revision++; this.stop?.(); this.stop = null; this.contentEl.empty(); }
+	onClose(): void { this.plugin.modals.delete(this); this.closed = true; this.saving = false; this.preview = null; this.revision++; this.stop?.(); this.stop = null; this.contentEl.empty(); }
 	private draw(): void {
 		this.contentEl.empty();
 		this.contentEl.createEl('p', { text: `Source index: ${this.file.path}`, cls: 'cbe-source' });

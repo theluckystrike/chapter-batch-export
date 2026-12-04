@@ -28,19 +28,28 @@ export default class ChapterBatchExportPlugin extends Plugin {
 		} });
 		this.app.workspace.onLayoutReady(() => { void pro.refresh(); this.registerInterval(window.setInterval(() => void pro.refresh(), 6 * 60 * 60 * 1000)); });
 	}
-	onunload(): void { for (const modal of [...this.modals]) modal.close(); resetPro(); }
+	onunload(): void {
+		for (const modal of [...this.modals]) {
+			try { modal.close(); } catch { /* ignore close errors on unload */ }
+		}
+		this.modals.clear();
+		this.busy = false;
+		this.pro = null;
+		resetPro();
+	}
 	openExport(file: TFile): ExportModal { const modal = new ExportModal(this, file); this.modals.add(modal); modal.open(); return modal; }
 	async loadSettings(): Promise<void> { this.settings = normalizeSettings((await this.loadData()) as Partial<ChapterBatchExportSettings> | null); }
 	async saveSettings(): Promise<void> { await this.saveData(this.settings); }
 	async savePreset(name: string, options: ExportOptions): Promise<void> {
 		if (!isPro()) throw new Error('Named export presets need Pro.');
-		if (!name.trim() || name.length > 80) throw new Error('Use a preset name with 1 to 80 characters.');
+		if (typeof name !== 'string' || !name.trim() || name.length > 80) throw new Error('Use a preset name with 1 to 80 characters.');
 		const preset = { ...options, name: name.trim() };
 		this.settings.presets = [...this.settings.presets.filter((p) => p.name !== preset.name), preset].slice(-50);
 		await this.saveSettings();
 	}
 	async prepare(indexPath: string, options: ExportOptions = { ...DEFAULT_OPTIONS, folder: this.settings.outputFolder }): Promise<Preview> {
-		const file = this.app.vault.getAbstractFileByPath(normalizePath(indexPath));
+		if (typeof indexPath !== 'string' || !indexPath.trim()) throw new Error('The index file is missing.');
+		const file = this.app.vault.getAbstractFileByPath(normalizePath(indexPath.replace(/\\/g, '/')));
 		if (!(file instanceof TFile)) throw new Error('The index file is missing.');
 		const text = await this.app.vault.read(file); const info = getFrontMatterInfo(text);
 		if (!info.exists) throw new Error('The index needs initial Longform frontmatter.');

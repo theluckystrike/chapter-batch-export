@@ -92,4 +92,28 @@ describe('presets and Pro', () => {
 		expect(SPONSORS).toMatchObject({ clientId: 'Ov23lic5UPGPZqhBlBGg', minMonthlyUsd: 5, oneTimeUsd: 15, oneTimeMonths: 0, sponsorLogin: 'theluckystrike' });
 		const cb = vi.fn(); onProChange(cb); bindPro(manager(true) as never); expect(isPro()).toBe(true); resetPro(); expect(isPro()).toBe(false);
 	});
+	it('handles onunload safely even when a modal close throws', () => {
+		const { plugin } = setup();
+		bindPro(manager(true) as never);
+		const throwingModal = { close: vi.fn(() => { throw new Error('already detached'); }) };
+		const goodModal = { close: vi.fn() };
+		plugin.modals.add(throwingModal as never);
+		plugin.modals.add(goodModal as never);
+		expect(() => plugin.onunload()).not.toThrow();
+		expect(goodModal.close).toHaveBeenCalledTimes(1);
+		expect(plugin.modals.size).toBe(0);
+		expect(plugin.pro).toBeNull();
+		expect(isPro()).toBe(false);
+	});
+	it('guards prepare and savePreset against invalid inputs and Windows paths', async () => {
+		const { plugin, opts } = setup();
+		await expect(plugin.prepare('')).rejects.toThrow('index file is missing');
+		await expect(plugin.prepare(null as unknown as string)).rejects.toThrow('index file is missing');
+		const winPreview = await plugin.prepare('Book\\Index.md', opts);
+		expect(winPreview.indexPath).toBe('Book/Index.md');
+		bindPro(manager(true) as never);
+		await expect(plugin.savePreset(null as unknown as string, opts)).rejects.toThrow('1 to 80');
+		expect(normalizeSettings(['not-an-object'] as never)).toEqual(DEFAULT_SETTINGS);
+		expect(normalizeSettings({ outputFolder: '\uFEFFExports', presets: [{ name: '   ', folder: 'a', range: '', heading: '', filename: '' }] })).toEqual({ outputFolder: 'Exports', presets: [] });
+	});
 });
