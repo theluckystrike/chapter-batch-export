@@ -21,6 +21,26 @@ export class ChapterBatchExportSettingTab extends PluginSettingTab {
 	}
 
 	productSettingDefinitions(): SettingDefinitionItem[] {
-		return [{ name: 'Output folder', desc: 'Default name for a new folder in the vault. Its parent folder must exist.', control: { type: 'text', key: 'outputFolder', defaultValue: DEFAULT_OPTIONS.folder } }, { name: 'Pro catalog value', visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch', render: (setting: Setting) => { setting.settingEl.empty(); renderProValueCard(setting.settingEl, { pluginId: 'chapter-batch-export', surface: 'settings', detail: PRO_UI.proSummary }); } }, ...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : [])];
+		return [
+			{ name: 'Output folder', desc: 'Default name for a new folder in the vault. Its parent folder must exist.', control: { type: 'text', key: 'outputFolder', defaultValue: DEFAULT_OPTIONS.folder } },
+			{
+				name: 'Pro catalog value',
+				visible: () => !this.plugin.pro || proNoticeKind(this.plugin.pro) === 'pitch',
+				render: (setting: Setting) => {
+					setting.settingEl.empty();
+					renderProValueCard(setting.settingEl, {
+						pluginId: 'chapter-batch-export',
+						surface: 'settings',
+						detail: PRO_UI.proSummary,
+						proFeatures: [
+							'Save and reuse up to 50 named chapter export presets',
+							'Export specific chapter ranges instead of the full manuscript',
+							'Customize output heading and filename format templates per preset',
+						],
+					});
+				},
+			},
+			...(this.plugin.pro ? sponsorsSettingItems(this.plugin.pro, PRO_UI) : []),
+		];
 	}
 }
